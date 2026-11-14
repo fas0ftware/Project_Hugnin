@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hugnin</title>
+  <link rel="icon" href="/static/hugnin.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/ui.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="/static/hugnin.svg" alt="" width="28" height="28">
+      <span class="brand__name">Hugnin</span>
+      <span class="brand__tag">RSI market scanner</span>
+    </div>
+    <span class="note">Yahoo Finance daily data · a learning tool, not investment advice</span>
+  </header>
+
+  <main class="page">
+    <form id="scan" class="panel controls" novalidate>
+      <div class="chips" id="groups" role="radiogroup" aria-label="Group"></div>
+      <div class="controls__row">
+        <label class="field grow"><span class="field__label">Or your own symbols</span>
+          <input type="text" name="symbols" placeholder="AAPL, THYAO.IS, BTC-USD" autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span class="field__label">RSI period</span><input type="number" name="rsi_period" min="2" max="50" value="14"></label>
+        <label class="field"><span class="field__label">Oversold</span><input type="number" name="oversold" min="1" max="98" value="30"></label>
+        <label class="field"><span class="field__label">Overbought</span><input type="number" name="overbought" min="2" max="99" value="70"></label>
+        <button class="btn btn--primary scan-btn" type="submit" id="go">Scan</button>
+      </div>
+      <p class="error" id="error" role="alert" hidden></p>
+    </form>
+
+    <div id="result" hidden>
+      <div class="result-head">
+        <p class="note" id="meta"></p>
+        <a class="btn btn--small" href="/api/export.csv" download>Export CSV</a>
+      </div>
+      <div class="stats" id="stats"></div>
+      <section class="panel map-panel" aria-label="RSI map">
+        <div class="map" id="map"></div>
+      </section>
+      <div class="split">
+        <section class="card table-wrap" aria-label="Symbols">
+          <div class="table-tools">
+            <input type="text" id="filter" placeholder="Filter symbols…" aria-label="Filter symbols">
+            <label class="check"><input type="checkbox" id="signals-only"> Signals only</label>
+          </div>
+          <table class="table" id="table">
+            <thead><tr>
+              <th data-sort="symbol">Symbol</th><th class="num" data-sort="price">Price</th>
+              <th class="num" data-sort="change_pct">Day</th><th data-sort="rsi">RSI</th>
+              <th data-sort="signal">Signal</th><th data-sort="trend">Trend</th>
+              <th class="num" data-sort="from_52w_high_pct">From 52w high</th><th class="num" data-sort="volume_ratio">Volume</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <aside class="panel detail" id="detail" aria-live="polite">
+          <p class="muted">Click a symbol to see its last six months.</p>
+        </aside>
+      </div>
+    </div>
+    <div class="empty" id="empty"><p>Pick a group and press <b>Scan</b>.</p><p class="muted">One batched request covers the whole list.</p></div>
+  </main>
+</body>
+</html>

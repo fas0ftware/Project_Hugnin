@@ -3,7 +3,7 @@
 > *"Data is merely noise until logic gives it a voice."*
 
 [![CI](https://github.com/fas0ftware/Project_Hugnin/actions/workflows/ci.yml/badge.svg)](https://github.com/fas0ftware/Project_Hugnin/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-3.0.0-blue)
+![Version](https://img.shields.io/badge/version-3.1.0-blue)
 ![Python](https://img.shields.io/badge/python-3.10%2B-yellow)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -11,9 +11,13 @@ A terminal scanner and a private Telegram bot that check **109 stocks and crypto
 
 For an interactive dashboard with charts, see the companion project [Project_Heimdall](https://github.com/fas0ftware/Project_Heimdall).
 
-![Live scan of all 109 symbols, signals only](docs/scan-signals.svg)
+![Hugnin Web: all 109 symbols on an RSI map from 0 to 100, a sortable table and the six-month price and RSI of SOL-USD](docs/web.png)
+
+<sub>Hugnin Web after a real scan on 14 November 2026.</sub>
 
 ## ◼ Features
+
+- **Hugnin Web** (`python web.py`): pick a group or type symbols, set the RSI period and levels, scan. Every symbol sits on an **RSI map** from 0 to 100, the table sorts by any column, and a click shows the last six months of price and RSI. Signals that are new since the previous scan are marked; the result exports as CSV.
 
 **Scanner (`main.py`)**
 - **109 symbols out of the box** in 8 groups (`watchlist.py`): US tech, finance, health, consumer, industrial, energy/utilities, 25 Borsa Istanbul stocks and 5 cryptos – or **your own list** with `--symbols AAPL,THYAO.IS,BTC-USD`.
@@ -72,6 +76,18 @@ python main.py --list-groups
 
 ![Live scan of the us-tech group](docs/scan-us-tech.svg)
 
+![Live scan of all 109 symbols, signals only](docs/scan-signals.svg)
+
+### Web interface
+
+```bash
+python web.py      # http://127.0.0.1:8743
+```
+
+Same engine, same batched Yahoo Finance request. It listens on 127.0.0.1 only, accepts
+requests only from its own page (Host and Origin checks), sends a strict
+Content-Security-Policy and validates symbols, RSI period and levels before scanning.
+
 ### Telegram bot
 
 1. Create a bot with [@BotFather](https://t.me/BotFather) and copy `.env.example` to `.env`.
@@ -81,7 +97,7 @@ python main.py --list-groups
 
 ## ◼ Tests
 
-37 tests with generated price series and a fake downloader (no network): RSI edge cases, metrics, signals with custom levels, symbol validation, CSV/JSON export, new-signal detection, the CLI end to end (including watch mode), and the bot's report formatting, HTML escaping, message chunking, cooldown, access list and handler wiring.
+41 tests with generated price series and a fake downloader (no network): RSI edge cases, metrics, signals with custom levels, symbol validation, CSV/JSON export, new-signal detection, the CLI end to end (including watch mode), and the bot's report formatting, HTML escaping, message chunking, cooldown, access list and handler wiring; the web interface (scans, series, new signals, failed downloads, CSV export, input validation, Host/Origin guards).
 
 ```bash
 pip install -r requirements-dev.txt
@@ -102,10 +118,12 @@ CI runs [bandit](https://github.com/PyCQA/bandit) and [pip-audit](https://github
 Project_Hugnin/
 ├── main.py              # Terminal scanner (CLI)
 ├── hugnin_bot.py        # Telegram bot
+├── web.py, web_base.py  # Hugnin Web (local browser interface)
+├── static/              # its page, script and styles
 ├── scanner.py           # Batch download, metrics, signals, sorting, CSV/JSON, new-signal diff
 ├── watchlist.py         # The 109 symbols in groups
 ├── rsi.py               # Shared RSI calculation
-├── tests/               # test_rsi.py, test_scanner.py, test_bot.py
+├── tests/               # test_rsi.py, test_scanner.py, test_bot.py, test_web.py
 ├── requirements.txt     # Scanner
 ├── requirements-bot.txt # Scanner + bot
 └── .env.example         # Token, allowed chats, default group
@@ -119,6 +137,8 @@ Project_Hugnin/
 - Bot alert subscriptions live in memory and are cleared when the bot restarts.
 
 ## ◼ Changelog
+
+- **3.1.0** – Hugnin Web: browser interface with an RSI map, sortable table, six-month price and RSI per symbol, new-signal marks and CSV export.
 
 - **3.0.0** – Custom symbol lists, tunable RSI period/levels, JSON export, new-signal highlighting in watch mode, `--no-color`; bot rewritten in English with access control, cooldown, scheduled new-signal alerts, HTML escaping, message chunking and token-safe logging; KOZAL.IS → TRALT.IS; pytest suite; CI security scans.
 - **2.0.0** – 109-symbol watchlist, batched scan engine, trend / 52-week / volume columns, filters, CSV, watch mode.
